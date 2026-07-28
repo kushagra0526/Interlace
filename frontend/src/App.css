@@ -1,0 +1,8 @@
+#editor {
+  height: 100vh;
+  font-size: 14px;
+}
+
+#editor .cm-editor {
+  height: 100%;
+}

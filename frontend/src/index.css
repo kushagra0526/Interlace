@@ -1,0 +1,18 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: ui-monospace, Consolas, monospace;
+  background: #fff;
+  color: #111;
+}
+
+#root {
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
