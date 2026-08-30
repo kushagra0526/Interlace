@@ -31,7 +31,7 @@ export default function App() {
 
     const snapshotIds = () => rga.visibleNodes().map((n) => n.id)
 
-    const socket = io('http://localhost:3001')
+    const socket = io(import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:3001')
 
     const view = new EditorView({
       doc: '',
