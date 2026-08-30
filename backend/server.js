@@ -105,6 +105,10 @@ function enqueueOp(roomId, task) {
 // HTTP + Socket.io
 // ---------------------------------------------------------------------------
 const app = express();
+app.use((_req, res, next) => {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    next();
+});
 const httpServer = createServer(app);
 const io = new Server(httpServer, { cors: { origin: "*" } });
 
