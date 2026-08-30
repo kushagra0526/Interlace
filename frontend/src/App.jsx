@@ -137,7 +137,7 @@ export default function App() {
 
       socket.on('crdt-op', applyRemoteOp)
 
-      socket.on('joined', ({ token, text }) => {
+      socket.on('joined', ({ token, text, ops }) => {
         roomToken = token
         if (offlineQueue.length > 0) {
           const queue = offlineQueue.splice(0)
@@ -151,7 +151,26 @@ export default function App() {
           flush.then(() => socket.emit('join-room', roomId, roomToken))
           return
         }
-        seedFromText(text)
+        // Rebuild RGA from the real op log so afterId references are always valid
+        if (ops && ops.length > 0) {
+          rga = new RGA()
+          for (const op of ops) {
+            try {
+              if (op.type === 'insert') rga.insert(op.id, op.value, op.afterId ?? null)
+              else if (op.type === 'delete') rga.delete(op.id)
+            } catch (e) {
+              console.warn('[CRDT] replay op failed:', op, e.message)
+            }
+          }
+          isRemote = true
+          view.dispatch({
+            changes: { from: 0, to: view.state.doc.length, insert: text },
+            selection: { anchor: Math.min(view.state.selection.main.anchor, text.length) },
+          })
+          isRemote = false
+        } else {
+          seedFromText(text)
+        }
       })
 
       socket.on('rate-limited', () => {

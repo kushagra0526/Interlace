@@ -81,15 +81,17 @@ console.log("connected to MongoDB");
 async function replayRoom(roomId) {
     const list = await opsCol.find({ roomId }).sort({ _id: 1 }).toArray();
     const rga = new RGA();
+    const ops = [];
     for (const { op } of list) {
         try {
             if (op.type === "insert") rga.insert(op.id, op.value, op.afterId ?? null);
             else if (op.type === "delete") rga.delete(op.id);
+            ops.push(op);
         } catch (e) {
             console.warn("[replayRoom] skipping op:", op, e.message);
         }
     }
-    return rga.toText();
+    return { text: rga.toText(), ops };
 }
 
 // Per-room write queue — ensures ops persist + broadcast in arrival order
@@ -130,8 +132,8 @@ io.on("connection", (socket) => {
         console.log(`${socket.id} joined room ${roomId}`);
 
         const token = signToken(roomId);
-        const text = await replayRoom(roomId);
-        socket.emit("joined", { token, text });
+        const { text, ops } = await replayRoom(roomId);
+        socket.emit("joined", { token, text, ops });
     });
 
     socket.on("crdt-op", (roomId, op, ack) => {
